@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rock Paper Scissors — Retro Arcade</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0d0d12; --grid:#14141c;
+    --green:#39ff14; --purple:#b14aed; --pink:#ff3df0;
+    --text:#e8ffe8; --muted:#6f6f8a; --danger:#ff3b3b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Press Start 2P',monospace;
+    background:var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:32px 32px;
+    color:var(--text);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:24px;
+  }
+  .arcade{
+    width:100%;max-width:760px;text-align:center;
+    border:4px solid var(--green);padding:32px 24px;
+    background:rgba(0,0,0,.55);
+    box-shadow:0 0 0 4px #000,0 0 24px rgba(57,255,20,.35),inset 0 0 24px rgba(177,74,237,.15);
+  }
+  .title{
+    font-size:22px;line-height:1.6;color:var(--green);letter-spacing:2px;
+    text-shadow:2px 2px 0 var(--purple),0 0 12px rgba(57,255,20,.6);
+  }
+  .title span{color:var(--purple);margin:0 6px}
+  .subtitle{margin-top:14px;font-size:9px;color:var(--muted);letter-spacing:1px}
+
+  .scoreboard{display:flex;align-items:center;justify-content:center;gap:24px;margin:28px 0 24px}
+  .score-box{
+    border:3px solid var(--purple);padding:14px 20px;min-width:130px;
+    background:#0a0a14;box-shadow:inset 0 0 12px rgba(177,74,237,.25);
+  }
+  .score-label{display:block;font-size:10px;color:var(--purple);margin-bottom:8px}
+  .score-value{display:block;font-size:24px;color:var(--green);text-shadow:0 0 8px rgba(57,255,20,.7)}
+  .vs{font-size:12px;color:var(--pink)}
+
+  .arena{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;
+    margin:24px 0;padding:20px 12px;border:3px dashed var(--purple);background:#06060a;
+  }
+  .hand{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .hand-label{font-size:10px;color:var(--purple)}
+  .hand-icon{font-size:44px;line-height:1;min-height:50px;color:var(--green);text-shadow:0 0 10px rgba(57,255,20,.5)}
+  .result{font-size:14px;color:var(--green);min-width:140px;letter-spacing:1px;text-shadow:0 0 8px rgba(57,255,20,.5)}
+  .result.lose{color:var(--danger);text-shadow:0 0 8px rgba(255,59,59,.6)}
+  .result.draw{color:var(--pink);text-shadow:0 0 8px rgba(255,61,240,.5)}
+
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:8px}
+  .btn{
+    font-family:inherit;font-size:10px;letter-spacing:1px;cursor:pointer;
+    background:#0a0a14;color:var(--green);border:3px solid var(--green);
+    padding:14px 18px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;
+    min-width:110px;transition:transform .08s steps(2),background-color .1s,color .1s;
+    box-shadow:4px 4px 0 var(--purple);
+  }
+  .btn-icon{font-size:22px;line-height:1}
+  .btn:hover,.btn:focus-visible{
+    background:var(--green);color:#0a0a14;outline:none;
+    transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--purple);
+  }
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--purple)}
+  .btn-reset{margin-top:28px;color:var(--pink);border-color:var(--pink)}
+  .btn-reset:hover,.btn-reset:focus-visible{background:var(--pink);color:#0a0a14}
+  .footer{margin-top:28px;font-size:8px;color:var(--muted);letter-spacing:2px}
+
+  @media (max-width:560px){
+    .title{font-size:14px}
+    .arena{grid-template-columns:1fr}
+    .result{min-width:0}
+    .score-box{min-width:90px;padding:10px 14px}
+    .score-value{font-size:18px}
+    .btn{min-width:90px;padding:12px}
+  }
+</style>
+</head>
+<body>
+  <main class="arcade">
+    <h1 class="title">ROCK<span>·</span>PAPER<span>·</span>SCISSORS</h1>
+    <p class="subtitle">// INSERT COIN — PRESS A BUTTON</p>
+
+    <section class="scoreboard">
+      <div class="score-box"><span class="score-label">PLAYER</span><span class="score-value" id="playerScore">0</span></div>
+      <div class="vs">VS</div>
+      <div class="score-box"><span class="score-label">CPU</span><span class="score-value" id="computerScore">0</span></div>
+    </section>
+
+    <section class="arena" aria-live="polite">
+      <div class="hand"><span class="hand-label">YOU</span><span class="hand-icon" id="playerChoice">?</span></div>
+      <div class="result" id="result">CHOOSE YOUR WEAPON</div>
+      <div class="hand"><span class="hand-label">CPU</span><span class="hand-icon" id="computerChoice">?</span></div>
+    </section>
+
+    <section class="controls">
+      <button class="btn" data-choice="rock"><span class="btn-icon">✊</span><span>ROCK</span></button>
+      <button class="btn" data-choice="paper"><span class="btn-icon">✋</span><span>PAPER</span></button>
+      <button class="btn" data-choice="scissors"><span class="btn-icon">✌</span><span>SCISSORS</span></button>
+    </section>
+
+    <button id="resetBtn" class="btn btn-reset">RESET SCORE</button>
+    <footer class="footer">© 8-BIT ARCADE</footer>
+  </main>
+
+<script>
+  const CHOICES = ['rock','paper','scissors'];
+  const ICONS = {rock:'✊',paper:'✋',scissors:'✌'};
+  let playerScore = 0, computerScore = 0;
+
+  const $ = id => document.getElementById(id);
+  const playerScoreEl = $('playerScore');
+  const computerScoreEl = $('computerScore');
+  const playerChoiceEl = $('playerChoice');
+  const computerChoiceEl = $('computerChoice');
+  const resultEl = $('result');
+
+  function getComputerChoice(){
+    return CHOICES[Math.floor(Math.random()*CHOICES.length)];
+  }
+  function decideWinner(p,c){
+    if(p===c) return 'draw';
+    if((p==='rock'&&c==='scissors')||(p==='paper'&&c==='rock')||(p==='scissors'&&c==='paper')) return 'win';
+    return 'lose';
+  }
+  function playRound(p){
+    const c = getComputerChoice();
+    const r = decideWinner(p,c);
+    playerChoiceEl.textContent = ICONS[p];
+    computerChoiceEl.textContent = ICONS[c];
+    resultEl.classList.remove('win','lose','draw');
+    resultEl.classList.add(r);
+    if(r==='win'){playerScore++;resultEl.textContent='YOU WIN!';}
+    else if(r==='lose'){computerScore++;resultEl.textContent='YOU LOSE!';}
+    else{resultEl.textContent='DRAW';}
+    playerScoreEl.textContent = playerScore;
+    computerScoreEl.textContent = computerScore;
+  }
+  function resetGame(){
+    playerScore = computerScore = 0;
+    playerScoreEl.textContent = '0';
+    computerScoreEl.textContent = '0';
+    playerChoiceEl.textContent = '?';
+    computerChoiceEl.textContent = '?';
+    resultEl.classList.remove('win','lose','draw');
+    resultEl.textContent = 'CHOOSE YOUR WEAPON';
+  }
+
+  document.querySelectorAll('.btn[data-choice]').forEach(btn=>{
+    btn.addEventListener('click',()=>playRound(btn.dataset.choice));
+  });
+  $('resetBtn').addEventListener('click',resetGame);
+</script>
+</body>
+</html>

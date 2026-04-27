@@ -1,0 +1,59 @@
+const CHOICES = ['rock', 'paper', 'scissors'];
+const ICONS = { rock: '✊', paper: '✋', scissors: '✌' };
+
+let playerScore = 0;
+let computerScore = 0;
+
+const playerScoreEl = document.getElementById('playerScore');
+const computerScoreEl = document.getElementById('computerScore');
+const playerChoiceEl = document.getElementById('playerChoice');
+const computerChoiceEl = document.getElementById('computerChoice');
+const resultEl = document.getElementById('result');
+const resetBtn = document.getElementById('resetBtn');
+const buttons = document.querySelectorAll('.btn[data-choice]');
+
+function getComputerChoice() {
+  return CHOICES[Math.floor(Math.random() * CHOICES.length)];
+}
+
+function decideWinner(player, computer) {
+  if (player === computer) return 'draw';
+  if (
+    (player === 'rock' && computer === 'scissors') ||
+    (player === 'paper' && computer === 'rock') ||
+    (player === 'scissors' && computer === 'paper')
+  ) return 'win';
+  return 'lose';
+}
+
+function playRound(playerChoice) {
+  const computerChoice = getComputerChoice();
+  const outcome = decideWinner(playerChoice, computerChoice);
+
+  playerChoiceEl.textContent = ICONS[playerChoice];
+  computerChoiceEl.textContent = ICONS[computerChoice];
+
+  resultEl.classList.remove('win', 'lose', 'draw');
+  resultEl.classList.add(outcome);
+
+  if (outcome === 'win') { playerScore++; resultEl.textContent = 'YOU WIN!'; }
+  else if (outcome === 'lose') { computerScore++; resultEl.textContent = 'KODY WINS!'; }
+  else { resultEl.textContent = 'DRAW'; }
+
+  playerScoreEl.textContent = playerScore;
+  computerScoreEl.textContent = computerScore;
+}
+
+function resetGame() {
+  playerScore = 0;
+  computerScore = 0;
+  playerScoreEl.textContent = '0';
+  computerScoreEl.textContent = '0';
+  playerChoiceEl.textContent = '?';
+  computerChoiceEl.textContent = '?';
+  resultEl.classList.remove('win', 'lose', 'draw');
+  resultEl.textContent = 'CHOOSE YOUR WEAPON';
+}
+
+buttons.forEach((btn) => btn.addEventListener('click', () => playRound(btn.dataset.choice)));
+resetBtn.addEventListener('click', resetGame);
